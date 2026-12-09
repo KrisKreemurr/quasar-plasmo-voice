@@ -1,0 +1,25 @@
+# Temporary: dumps the preprocessed 26.3-neoforge client sources so they can be committed as plain files.
+name: Quasar flatten probe
+on:
+  push:
+    branches: [ "quasar/flatten-probe" ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-build
+      - name: Preprocess the chain up to 26.3-neoforge
+        run: |
+          ./gradlew -Pproject.client.only=26.3-neoforge tasks --all > tasks.txt || true
+          grep -i preprocess tasks.txt | head -40
+          ./gradlew -Pproject.client.only=26.3-neoforge :client:26.3-neoforge:preprocessCode :client:26.3-neoforge:preprocessResources --stacktrace
+          find client/26.3-neoforge/build -maxdepth 3 -type d | head -40
+      - name: Upload preprocessed sources
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: preprocessed-26.3-neoforge
+          path: client/26.3-neoforge/build/preprocessed/
+          if-no-files-found: error
