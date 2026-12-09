@@ -23,11 +23,12 @@ jobs:
           ./gradlew $tasks --stacktrace -Pproject.client.only=26.3-neoforge
 
       - name: List jars
-        run: ls -la client/26.3-neoforge/build/libs/
+        run: ls -la build/libs/
 
       - name: Upload the 26.3 NeoForge jar
         uses: actions/upload-artifact@v7.0.1
         with:
           name: quasar-plasmo-voice-26.3
-          path: client/26.3-neoforge/build/libs/*.jar
+          # the release jar (shaded, "-all" dropped from the name), as upstream ships it
+          path: build/libs/plasmovoice-neoforge-26.3-*.jar
           if-no-files-found: error
