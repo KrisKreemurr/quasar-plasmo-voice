@@ -50,21 +50,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-//#if FABRIC
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import su.plo.slib.mod.channel.ByteArrayCodec;
 import su.plo.slib.mod.channel.ByteArrayPayload;
 import su.plo.slib.mod.channel.ModChannelManager;
 
-//#elseif NEOFORGE
-//$$
-//$$ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-//$$ import su.plo.slib.mod.channel.ByteArrayCodec;
-//$$ import su.plo.slib.mod.channel.ByteArrayPayload;
-//$$ import su.plo.slib.mod.channel.ModChannelManager;
-//$$
-//#endif
 
 public final class ModServerConnection implements ServerConnection {
 
@@ -113,23 +104,14 @@ public final class ModServerConnection implements ServerConnection {
         byte[] encoded = PacketTcpCodec.encode(packet);
         if (encoded == null) return;
 
-        //#if FABRIC
-        // Use connection#send instead of ClientPlayNetworking#send,
-        // because Minecraft.getInstance().getConnection() can be null and a packet will not be sent
 
         ByteArrayCodec codec = ModChannelManager.Companion.getOrRegisterCodec(ModVoiceServer.CHANNEL);
-        connection.send(ClientPlayNetworking.createC2SPacket(new ByteArrayPayload(codec.getType(), encoded)));
+        connection.send(
+                new ServerboundCustomPayloadPacket(
+                        new ByteArrayPayload(codec.getType(), encoded)
+                )
+        );
 
-        //#elseif NEOFORGE
-        //$$
-        //$$ ByteArrayCodec codec = ModChannelManager.Companion.getOrRegisterCodec(ModVoiceServer.CHANNEL);
-        //$$ connection.send(
-        //$$         new ServerboundCustomPayloadPacket(
-        //$$                 new ByteArrayPayload(codec.getType(), encoded)
-        //$$         )
-        //$$ );
-        //$$
-        //#endif
     }
 
     @Override
@@ -465,17 +447,10 @@ public final class ModServerConnection implements ServerConnection {
 
     @Override
     public void handle(@NotNull AnimatedActionBarPacket packet) {
-        //#if MC>=26.2
-        //$$ Minecraft.getInstance().gui.hud.setOverlayMessage(
-        //$$         RenderUtil.getTextConverter().convertFromJson(packet.getJsonComponent()),
-        //$$         true
-        //$$ );
-        //#else
-        Minecraft.getInstance().gui.setOverlayMessage(
+        Minecraft.getInstance().gui.hud.setOverlayMessage(
                 RenderUtil.getTextConverter().convertFromJson(packet.getJsonComponent()),
                 true
         );
-        //#endif
     }
 
     @EventSubscribe

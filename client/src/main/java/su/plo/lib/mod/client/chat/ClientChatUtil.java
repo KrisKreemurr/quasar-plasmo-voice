@@ -12,17 +12,10 @@ import su.plo.lib.mod.client.render.RenderUtil;
 public class ClientChatUtil {
 
     public static void setActionBar(@NonNull Component component) {
-        //#if MC>=26.2
-        //$$ Minecraft.getInstance().gui.hud.setOverlayMessage(
-        //$$         component,
-        //$$         false
-        //$$ );
-        //#else
-        Minecraft.getInstance().gui.setOverlayMessage(
+        Minecraft.getInstance().gui.hud.setOverlayMessage(
                 component,
                 false
         );
-        //#endif
     }
 
     public static void setActionBar(@NonNull McTextComponent text) {
@@ -37,13 +30,7 @@ public class ClientChatUtil {
         LocalPlayer player = Minecraft.getInstance().player;
 
         Minecraft.getInstance().execute(() -> {
-            //#if MC>=26.1
-            //$$ player.sendSystemMessage(message);
-            //#elseif MC>=12102
-            //$$ player.displayClientMessage(message, false);
-            //#else
             player.sendSystemMessage(message);
-            //#endif
         });
     }
 }

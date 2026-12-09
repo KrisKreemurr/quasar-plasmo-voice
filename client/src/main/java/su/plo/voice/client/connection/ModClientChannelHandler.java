@@ -15,30 +15,15 @@ import su.plo.voice.proto.packets.tcp.PacketTcpCodec;
 
 import java.util.Optional;
 
-//#if FABRIC
 
-import net.minecraft.client.multiplayer.ClientPacketListener;
-
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import su.plo.slib.mod.channel.ByteArrayPayload;
 
-//#elseif NEOFORGE
-//$$
-//$$ import net.neoforged.neoforge.network.handling.IPayloadContext;
-//$$ import net.neoforged.neoforge.network.handling.IPayloadHandler;
-//$$ import su.plo.slib.mod.channel.ByteArrayPayload;
-//$$
-//#endif
 
 public final class ModClientChannelHandler
-        //#if FABRIC
-        implements ClientPlayNetworking.PlayPayloadHandler<ByteArrayPayload>
-        //#endif
 
-        //#if NEOFORGE
-        //$$ implements IPayloadHandler<ByteArrayPayload>
-        //#endif
+        implements IPayloadHandler<ByteArrayPayload>
 {
 
     private final BaseVoiceClient voiceClient;
@@ -60,23 +45,12 @@ public final class ModClientChannelHandler
         return Optional.ofNullable(connection);
     }
 
-    //#if FABRIC
 
     @Override
-    public void receive(ByteArrayPayload payload, ClientPlayNetworking.Context context) {
-        ClientPacketListener listener = context.client().getConnection();
-        if (listener == null) return;
-        receive(listener.getConnection(), payload.getData());
+    public void handle(@NotNull ByteArrayPayload payload, @NotNull IPayloadContext context) {
+        receive(context.connection(), payload.getData());
     }
 
-    //#elseif NEOFORGE
-    //$$
-    //$$ @Override
-    //$$ public void handle(@NotNull ByteArrayPayload payload, @NotNull IPayloadContext context) {
-    //$$     receive(context.connection(), payload.getData());
-    //$$ }
-    //$$
-    //#endif
 
     private void receive(Connection connection, Packet<PacketHandler> packet) {
         if (this.connection == null || connection != this.connection.getConnection()) {

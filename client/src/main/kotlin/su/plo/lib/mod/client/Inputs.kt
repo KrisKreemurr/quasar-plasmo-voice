@@ -3,12 +3,8 @@ package su.plo.lib.mod.client
 import net.minecraft.client.Minecraft
 import su.plo.voice.api.client.config.hotkey.Hotkey
 
-//#if MC>=12109
-//$$ import com.mojang.blaze3d.platform.InputConstants
-//$$ import net.minecraft.client.input.InputQuirks
-//#else
-import net.minecraft.client.gui.screens.Screen
-//#endif
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.input.InputQuirks
 
 object Inputs {
 
@@ -22,61 +18,33 @@ object Inputs {
     @JvmStatic
     @JvmOverloads
     fun hasShiftDown(modifiers: Int? = null): Boolean =
-        //#if MC>=12109
-        //$$ if (modifiers != null) {
-        //$$     (modifiers and 1) != 0
-        //$$ } else {
-        //$$     Minecraft.getInstance().hasShiftDown()
-        //$$ }
-        //#else
-        Screen.hasShiftDown()
-        //#endif
+        if (modifiers != null) {
+            (modifiers and 1) != 0
+        } else {
+            Minecraft.getInstance().hasShiftDown()
+        }
 
     @JvmStatic
     fun hasControlDown(modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ (modifiers and InputQuirks.EDIT_SHORTCUT_KEY_MODIFIER) != 0
-        //#else
-        Screen.hasControlDown()
-        //#endif
+        (modifiers and InputQuirks.EDIT_SHORTCUT_KEY_MODIFIER) != 0
 
     @JvmStatic
     fun hasAltDown(modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ (modifiers and 4) != 0
-        //#else
-        Screen.hasAltDown()
-        //#endif
+        (modifiers and 4) != 0
 
     @JvmStatic
     fun isSelectAll(keyCode: Int, modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ keyCode == InputConstants.KEY_A && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
-        //#else
-        Screen.isSelectAll(keyCode)
-        //#endif
+        keyCode == InputConstants.KEY_A && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
 
     @JvmStatic
     fun isCopy(keyCode: Int, modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ keyCode == InputConstants.KEY_C && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
-        //#else
-        Screen.isCopy(keyCode)
-        //#endif
+        keyCode == InputConstants.KEY_C && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
 
     @JvmStatic
     fun isPaste(keyCode: Int, modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ keyCode == InputConstants.KEY_V && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
-        //#else
-        Screen.isPaste(keyCode)
-        //#endif
+        keyCode == InputConstants.KEY_V && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
 
     @JvmStatic
     fun isCut(keyCode: Int, modifiers: Int): Boolean =
-        //#if MC>=12109
-        //$$ keyCode == InputConstants.KEY_X && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
-        //#else
-        Screen.isCut(keyCode)
-        //#endif
+        keyCode == InputConstants.KEY_X && hasControlDown(modifiers) && !hasShiftDown(modifiers) && !hasAltDown(modifiers)
 }

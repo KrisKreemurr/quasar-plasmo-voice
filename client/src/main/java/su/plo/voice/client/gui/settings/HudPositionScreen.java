@@ -33,9 +33,6 @@ public abstract class HudPositionScreen<E extends Enum<E>> extends GuiScreen {
     @Override
     public void render(@NotNull GuiRenderContext context, int mouseX, int mouseY, float delta) {
         // background is rendered by default and there is no way override this behavior without mixins
-        //#if MC<12106
-        screen.renderBackground(context);
-        //#endif
         super.render(context, mouseX, mouseY, delta);
 
         context.drawString(
