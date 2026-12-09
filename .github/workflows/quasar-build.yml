@@ -1,0 +1,33 @@
+# Quasar MC: builds only the NeoForge 26.3 jar on every push to quasar/26.3.
+# The pack's update-mods script installs the newest successful run of this workflow.
+name: Quasar build
+
+on:
+  push:
+    branches: [ "quasar/26.3" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-build
+
+      - name: Build the 26.3-neoforge chain
+        # 26.3 is preprocessed from the older versions in its chain, so they build too
+        run: |
+          tasks=$(python3 .github/scripts/client-chains.py | python3 -c "import json,sys; print(next(c['tasks'] for c in json.load(sys.stdin) if c['leaf']=='26.3-neoforge'))")
+          ./gradlew $tasks --stacktrace -Pproject.client.only=26.3-neoforge
+
+      - name: List jars
+        run: ls -la client/26.3-neoforge/build/libs/
+
+      - name: Upload the 26.3 NeoForge jar
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: quasar-plasmo-voice-26.3
+          path: client/26.3-neoforge/build/libs/*.jar
+          if-no-files-found: error
