@@ -240,11 +240,7 @@ open class ScrollContainer(
         val content = content ?: return
         val parentScissor = context.getScissorState()
 
-        //#if MC>=12106
-        //$$ var scissor = ScissorState.ofScaled(x, y, width, height)
-        //#else
-        var scissor = ScissorState.of(x, Minecraft.getInstance().window.guiScaledHeight - (y + height), width, height)
-        //#endif
+        var scissor = ScissorState.ofScaled(x, y, width, height)
 
         if (parentScissor != null) {
             val clippedX = max(scissor.x, parentScissor.x)

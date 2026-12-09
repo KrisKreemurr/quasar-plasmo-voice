@@ -13,21 +13,15 @@
         "MixinEntityRenderer",
         "MixinDisplayRenderer",
 
-        //#if MC>=1.21.2
-        //$$ "MixinEntityRenderState",
-        //#endif
+        "MixinEntityRenderState",
 
         "accessor.EntityRendererAccessor",
         "accessor.DisplayAccessor",
         "accessor.GuiGraphicsAccessor",
 
-        //#if MC>=1.21.6 && MC<26.4
-        //$$ "accessor.RenderPipelinesAccessor",
-        //#endif
+        "accessor.RenderPipelinesAccessor",
 
-        //#if MC>=1.21.11
-        //$$ "accessor.RenderTypeAccessor",
-        //#endif
+        "accessor.RenderTypeAccessor",
     ],
     "injectors": {
         "defaultRequire": 1

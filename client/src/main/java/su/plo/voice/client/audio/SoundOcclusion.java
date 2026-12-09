@@ -78,11 +78,7 @@ public final class SoundOcclusion {
             if (i <= 1) continue;
 
             BlockState state = world.getBlockState(prevSoundPos);
-            //#if MC>=12102
-            //$$ boolean isSolid = state.isSolidRender();
-            //#else
-            boolean isSolid = state.isSolidRender(world, prevSoundPos);
-            //#endif
+            boolean isSolid = state.isSolidRender();
             VoxelShape collisionShape = state.getCollisionShape(world, prevSoundPos);
 
             if (state.isAir()

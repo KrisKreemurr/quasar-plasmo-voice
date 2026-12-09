@@ -1,10 +1,10 @@
 package su.plo.lib.mod.client.render.gui
 
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.FormattedText
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
 import su.plo.lib.mod.client.gui.widget.GuiWidgetTexture
 import su.plo.lib.mod.client.render.Colors
@@ -16,35 +16,18 @@ import su.plo.slib.api.chat.component.McTextComponent
 import su.plo.voice.client.mixin.accessor.GuiGraphicsAccessor
 import java.awt.Color
 
-//#if MC>=12109
-//$$ import com.mojang.blaze3d.platform.cursor.CursorType
-//#endif
+import com.mojang.blaze3d.platform.cursor.CursorType
 
-//#if MC>=12106
-//$$ import org.joml.Matrix3x2fStack
-//#else
-import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.client.gui.Font
-import net.minecraft.client.renderer.LightTexture
-import net.minecraft.client.renderer.MultiBufferSource
-//#endif
+import org.joml.Matrix3x2fStack
 
-//#if MC<1.21.2
-import com.mojang.blaze3d.systems.RenderSystem
-//#endif
 
 private const val ICON_SHADOW_BRIGHTNESS = 0.25
 
 class GuiRenderContext(
-    val mcContext: GuiGraphics,
+    val mcContext: GuiGraphicsExtractor,
 ) {
-    //#if MC>=12106
-    //$$ val stack: Matrix3x2fStack
-    //$$     get() = mcContext.pose()
-    //#else
-    val stack: PoseStack
+    val stack: Matrix3x2fStack
         get() = mcContext.pose()
-    //#endif
 
     private val scissorStack: ArrayDeque<ScissorState> = ArrayDeque()
 
@@ -55,33 +38,24 @@ class GuiRenderContext(
             scissorStack.removeLast()
         }
 
-        //#if MC>=12106
-        //$$ if (state != null) {
-        //$$ // I don't understand why, but mojang subtracts x and y from width and height respectively
-        //$$     mcContext.enableScissor(state.x, state.y, state.width + state.x, state.height + state.y)
-        //$$ } else {
-        //$$     mcContext.disableScissor()
-        //$$ }
-        //#else
-        mcContext.flush()
-        ScissorState.applyScissorState(scissorStack.lastOrNull())
-        //#endif
+        if (state != null) {
+        // I don't understand why, but mojang subtracts x and y from width and height respectively
+            mcContext.enableScissor(state.x, state.y, state.width + state.x, state.height + state.y)
+        } else {
+            mcContext.disableScissor()
+        }
     }
 
     fun getScissorState(): ScissorState? =
         scissorStack.lastOrNull()
 
     fun flush() {
-        //#if MC>=12106
-        //$$ mcContext.nextStratum();
-        //#elseif MC>=12102
-        //$$ mcContext.flush();
-        //#endif
+        mcContext.nextStratum();
     }
 
     @JvmOverloads
     fun blit(
-        textureLocation: ResourceLocation,
+        textureLocation: Identifier,
         x: Int,
         y: Int,
         u: Float,
@@ -110,7 +84,7 @@ class GuiRenderContext(
 
     @JvmOverloads
     fun blit(
-        textureLocation: ResourceLocation,
+        textureLocation: Identifier,
         x: Int,
         y: Int,
         width: Int,
@@ -139,7 +113,7 @@ class GuiRenderContext(
 
     @JvmOverloads
     fun blitUv(
-        textureLocation: ResourceLocation,
+        textureLocation: Identifier,
         x0: Int,
         x1: Int,
         y0: Int,
@@ -152,37 +126,12 @@ class GuiRenderContext(
         pipeline: GuiTexturePipeline = GuiPipelines.TEXTURE,
     ) {
         val accessor = mcContext as GuiGraphicsAccessor
-        //#if MC>=1.21.2
-        //$$ accessor.plasmovoice_innerBlit(pipeline.mc, textureLocation, x0, x1, y0, y1, u0, u1, v0, v1, color.rgb)
-        //#else
-        val renderType = pipeline.mc?.apply(textureLocation)
-        if (renderType != null) {
-            val pose = stack.last().pose()
-            val buffer = mcContext.bufferSource().getBuffer(renderType)
-
-            buffer.addVertex(pose, x0.toFloat(), y0.toFloat(), 0f).setUv(u0, v0).setColor(color.rgb)
-            buffer.addVertex(pose, x0.toFloat(), y1.toFloat(), 0f).setUv(u0, v1).setColor(color.rgb)
-            buffer.addVertex(pose, x1.toFloat(), y1.toFloat(), 0f).setUv(u1, v1).setColor(color.rgb)
-            buffer.addVertex(pose, x1.toFloat(), y0.toFloat(), 0f).setUv(u1, v0).setColor(color.rgb)
-
-            mcContext.bufferSource().endBatch(renderType)
-            return
-        }
-
-        if (!pipeline.depthTest) RenderSystem.disableDepthTest()
-        accessor.plasmovoice_innerBlit(
-            textureLocation,
-            x0, x1, y0, y1, 0,
-            u0, u1, v0, v1,
-            color.red / 255f, color.green / 255f, color.blue / 255f, color.alpha / 255f,
-        )
-        if (!pipeline.depthTest) RenderSystem.enableDepthTest()
-        //#endif
+        accessor.plasmovoice_innerBlit(pipeline.mc, textureLocation, x0, x1, y0, y1, u0, u1, v0, v1, color.rgb)
     }
 
     @JvmOverloads
     fun blitIcon(
-        icon: ResourceLocation,
+        icon: Identifier,
         x: Int,
         y: Int,
         width: Int,
@@ -215,13 +164,7 @@ class GuiRenderContext(
         width: Int,
         height: Int,
     ) {
-        //#if MC>=1.21.2
-        //$$ mcContext.blitSprite(GuiPipelines.TEXTURE.mc, sprite.location, x, y, width, height)
-        //#else
-        RenderSystem.enableBlend()
-        mcContext.blitSprite(sprite.location, x, y, width, height)
-        RenderSystem.disableBlend()
-        //#endif
+        mcContext.blitSprite(GuiPipelines.TEXTURE.mc, sprite.location, x, y, width, height)
     }
 
     @JvmOverloads
@@ -244,28 +187,7 @@ class GuiRenderContext(
         seeThrough: Boolean = false,
     ): Int {
         val font = Minecraft.getInstance().font
-        //#if MC>=12106
-        //$$ mcContext.drawString(font, text, x, y, color.rgb, dropShadow)
-        //#else
-        if (seeThrough) {
-            drawSeeThrough { bufferSource ->
-                font.drawInBatch(
-                    text,
-                    x.toFloat(),
-                    y.toFloat(),
-                    color.rgb,
-                    dropShadow,
-                    stack.last().pose(),
-                    bufferSource,
-                    Font.DisplayMode.SEE_THROUGH,
-                    0,
-                    LightTexture.FULL_BRIGHT,
-                )
-            }
-        } else {
-            mcContext.drawString(font, text, x, y, color.rgb, dropShadow)
-        }
-        //#endif
+        mcContext.text(font, text, x, y, color.rgb, dropShadow)
 
         return RenderUtil.getStringX(text, x, dropShadow)
     }
@@ -439,26 +361,12 @@ class GuiRenderContext(
         mcContext.fillGradient(x0, y0, x1, y1, startColor.rgb, endColor.rgb)
     }
 
-    //#if MC>=12109
-    //$$ fun requestCursor(cursorType: CursorType) {
-    //$$     mcContext.requestCursor(cursorType)
-    //$$ }
-    //#endif
+    fun requestCursor(cursorType: CursorType) {
+        mcContext.requestCursor(cursorType)
+    }
 
     fun requestCursor(cursor: GuiCursor) {
-        //#if MC>=12109
-        //$$ mcContext.requestCursor(cursor.mc())
-        //#endif
+        mcContext.requestCursor(cursor.mc())
     }
 
-    //#if MC<1.21.6
-    private fun drawSeeThrough(draw: (MultiBufferSource) -> Unit) {
-        //#if MC>=1.21.2
-        //$$ mcContext.drawSpecial { draw(it) }
-        //#else
-        draw(mcContext.bufferSource())
-        mcContext.flush()
-        //#endif
-    }
-    //#endif
 }

@@ -9,11 +9,7 @@ import su.plo.voice.client.extension.position
 import kotlin.math.cos
 import kotlin.math.sin
 
-//#if MC>=1.21.11
-//$$ import net.minecraft.client.renderer.rendertype.RenderTypes
-//#else
-import net.minecraft.client.renderer.RenderType
-//#endif
+import net.minecraft.client.renderer.rendertype.RenderTypes
 
 private const val SPHERE_STACK = 18
 private const val SPHERE_SLICE = 72
@@ -44,11 +40,7 @@ class DistanceVisualizeRenderer : LevelRenderEvent.Callback {
             entry.z - cameraPosition.z,
         )
 
-        //#if MC>=1.21.11
-        //$$ val renderType = RenderTypes.debugQuads()
-        //#else
-        val renderType = RenderType.debugQuads()
-        //#endif
+        val renderType = RenderTypes.debugQuads()
 
         context.submitGeometry(renderType) { pose, buffer ->
             buildVertices(entry, pose, buffer)
