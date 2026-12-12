@@ -19,7 +19,6 @@
         "accessor.DisplayAccessor",
         "accessor.GuiGraphicsAccessor",
 
-        "accessor.RenderPipelinesAccessor",
 
         "accessor.RenderTypeAccessor",
     ],

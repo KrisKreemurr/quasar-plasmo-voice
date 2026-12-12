@@ -33,9 +33,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
@@ -168,8 +168,8 @@ public final class ModVoiceClient extends BaseVoiceClient
         }
 
         @SubscribeEvent
-        public static void onGuiLayersRegister(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.CHAT, ModHudRenderer.KEY, ModHudRenderer::render);
+        public static void onGuiLayersRegister(RegisterHudLayersEvent event) {
+            event.registerAbove(VanillaHudLayers.CHAT, ModHudRenderer.KEY, graphics -> ModHudRenderer.render(graphics, Minecraft.getInstance().getDeltaTracker()));
         }
 
         @SubscribeEvent

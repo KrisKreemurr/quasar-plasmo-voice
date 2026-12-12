@@ -217,7 +217,7 @@ public final class VoiceSettingsScreen extends GuiScreen implements GuiWidgetLis
             return false;
         }
 
-        if (ModVoiceClient.MENU_KEY.matches(new KeyEvent(keyCode, 0, modifiers))) {
+        if (ModVoiceClient.MENU_KEY.matches(new KeyEvent(keyCode, 0, modifiers, false))) {
             VoiceScreens.INSTANCE.openSettings(voiceClient);
             return true;
         }

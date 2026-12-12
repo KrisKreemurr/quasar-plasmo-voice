@@ -117,7 +117,11 @@ public final class ScreenWrapper
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        // 26.4: the mouse and partial ticks come from the extractor.
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTicks = guiGraphics.partialTicks();
         lastMouseX = mouseX;
         lastMouseY = mouseY;
         lastPartialTicks = partialTicks;
@@ -127,7 +131,7 @@ public final class ScreenWrapper
 
     public void extractBackground(@NotNull GuiRenderContext context) {
         context.flush();
-        super.extractBackground(context.getMcContext(), lastMouseX, lastMouseY, lastPartialTicks);
+        super.extractBackground(context.getMcContext());
         context.flush();
     }
 

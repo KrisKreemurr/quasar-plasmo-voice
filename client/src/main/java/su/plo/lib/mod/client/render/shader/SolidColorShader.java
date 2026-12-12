@@ -1,7 +1,7 @@
 package su.plo.lib.mod.client.render.shader;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import lombok.experimental.UtilityClass;
 import net.minecraft.resources.Identifier;
 import su.plo.lib.mod.client.ResourceLocationUtil;

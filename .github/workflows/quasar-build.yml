@@ -1,10 +1,10 @@
-# Quasar MC: builds only the NeoForge 26.3 jar on every push to quasar/26.3.
+# Quasar MC: builds only the NeoForge 26.4 jar on every push to quasar/26.4.
 # The pack's update-mods script installs the newest successful run of this workflow.
 name: Quasar build
 
 on:
   push:
-    branches: [ "quasar/26.3" ]
+    branches: [ "quasar/26.4" ]
   workflow_dispatch:
 
 jobs:
@@ -17,16 +17,16 @@ jobs:
       - uses: ./.github/actions/setup-build
 
       - name: Build
-        # the client is flattened to plain 26.3-neoforge sources (see .github/scripts/quasar-flatten.py): one version only
-        run: ./gradlew :client:26.3-neoforge:build --stacktrace
+        # the client is flattened to plain 26.4-neoforge sources (see .github/scripts/quasar-flatten.py): one version only
+        run: ./gradlew :client:26.4-neoforge:build --stacktrace
 
       - name: List jars
         run: ls -la build/libs/
 
-      - name: Upload the 26.3 NeoForge jar
+      - name: Upload the 26.4 NeoForge jar
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: quasar-plasmo-voice-26.3
+          name: quasar-plasmo-voice-26.4
           # the release jar (shaded, "-all" dropped from the name), as upstream ships it
-          path: build/libs/plasmovoice-neoforge-26.3-*.jar
+          path: build/libs/plasmovoice-neoforge-26.4-*.jar
           if-no-files-found: error
